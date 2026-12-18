@@ -20,6 +20,21 @@ Linux 下使用仓库根目录的 `Studio.sh`（对标 Windows 的 `Studio.cmd`�
 - **硬件输出**：UDP 在 Linux 可用；串口已补全支持，需要 `libudev`（serialport 依赖）与 `dialout` 用户组权限，加入组后需重新登录。Console/FRB 通道在 Linux 同样可用。
 - **未覆盖**：Windows 安装/离线包脚本（`scripts/*.ps1`）与 CI/release 工作流目前仍仅面向 Windows；Linux 提供本地构建脚本，暂不产出发行安装包。
 
+### 安装与发行包（Linux）
+
+安装器与打包器是独立脚本，不参与构建流程：
+
+```bash
+./scripts/install.sh                    # 交互式安装：位置/菜单/快捷方式/PATH
+./scripts/install.sh uninstall [--all]  # 按清单卸载（--all 跳过逐项确认）
+./scripts/package-linux.sh              # 打 .deb 与 .tar.gz
+./scripts/package-linux.sh --deb        # 只打 .deb
+./scripts/package-linux.sh --tar --arch arm64 --out dist/
+```
+
+- **安装器安全约定**：确认前的任何取消都不写入系统；同名文件绝不静默覆盖（逐一询问，跳过则保留原文件）；系统级安装同样把清单写到安装目录，并在 `~/.local/share/lumaflow/install-manifest` 留指针，普通用户也能卸载。sudo 仅在明确同意后使用。
+- **发行包**：`.deb` 采用标准 FHS 布局（`/usr/bin`、`/usr/share/applications`、hicolor 图标）与 `DEBIAN/control`；`.tar.gz` 为可解压到任意位置的便携布局，附 `README.txt`。两者只打包显式列出的产物并输出 `SHA256SUMS-<版本>-<架构>.txt`，不递归归档仓库。
+
 ## Windows 运行与调试
 
 日常使用可直接双击 `apps/studio/src-tauri/target/desktop/debug/lumaflow-studio.exe`，不会弹出命令行窗口。构建和调试使用 `Studio.cmd`，以下命令均在仓库根目录执行。
