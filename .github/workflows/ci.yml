@@ -114,3 +114,12 @@ jobs:
         run: cargo build -p lumaflow-cli --locked
       - name: Build Studio
         run: cargo build --manifest-path apps/studio/src-tauri/Cargo.toml --locked --features tauri/custom-protocol
+      - name: Package Linux distribution (.deb and .tar.gz)
+        # 打包脚本是独立入口：用已构建产物，只打包显式文件，并校验产物与校验和。
+        run: |
+          ./scripts/package-linux.sh --no-build
+          echo "--- 产物 ---"
+          ls -lh target/distribution/
+          sums="$(ls target/distribution/SHA256SUMS-*.txt | head -n1)"
+          echo "--- 校验 $sums ---"
+          ( cd target/distribution && sha256sum --check --strict "$(basename "$sums")" )
